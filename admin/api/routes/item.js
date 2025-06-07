@@ -1,9 +1,9 @@
 const express = require("express")
-const { addResourceToItem } = require("../services/item.js")
+const { addResourceToItemController } = require("../controller/item.js")
 
 const ItemRoutes = express()
 
-ItemRoutes.post('/addResource', addResourceToItem)
+ItemRoutes.post('/addResource', addResourceToItemController)
 
 module.exports = {
     ItemRoutes

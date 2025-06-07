@@ -12,8 +12,7 @@ const schoolSchema = new mongoose.Schema({
         required: [true, "Address is required"],
         trim: true
     },
-
-    contact: {
+ 
         email: {
             type: String,
             required: [true, "Email is required"],
@@ -33,8 +32,7 @@ const schoolSchema = new mongoose.Schema({
                 },
                 message: "Phone number must be 10 digits"
             }
-        }
-    },
+        },
 
     completedItems: [{
         class: {
@@ -53,10 +51,10 @@ const schoolSchema = new mongoose.Schema({
                 message: "Subject must be physics, chemistry, or biology"
             }
         },
-        items: [{
+        item: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'item'
-        }],
+        },
         completedAt: {
             type: Date,
             default: Date.now

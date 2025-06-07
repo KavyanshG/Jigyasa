@@ -18,11 +18,6 @@ const getSchoolByEmailId = async (emailId) => {
 const createSchool = async (schoolData) => {
     try {
         // Check if school with email already exists
-        const existingSchool = await School.findOne({ 'contact.email': schoolData.contact.email });
-        if (existingSchool) {
-            throw new Error('School with this email already exists');
-        }
-
         const school = new School(schoolData);
         const savedSchool = await school.save();
         return savedSchool;

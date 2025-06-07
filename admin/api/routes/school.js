@@ -11,6 +11,7 @@ const {
     getSchoolsByStatus,
     getSchoolsByClassAndSubject
 } = require("../controller/school.js");
+const { getCompleteItemsForSchool } = require("../services/school.js");
 
 const SchoolRoutes = express();
 
@@ -33,7 +34,7 @@ SchoolRoutes.put('/update', updateSchool);
 SchoolRoutes.delete('/delete', deleteSchool);
 
 // POST add completed item
-SchoolRoutes.post('/completed/add', addCompletedItems);
+SchoolRoutes.post('/addCompletedItem', addCompletedItems);
 
 // POST remove completed item
 SchoolRoutes.post('/completed/remove', removeCompletedItems);
@@ -43,6 +44,8 @@ SchoolRoutes.get('/status/:status', getSchoolsByStatus);
 
 // POST get schools by class and subject
 SchoolRoutes.post('/filter/class-subject', getSchoolsByClassAndSubject);
+
+SchoolRoutes.get('/completed-items', )
 
 module.exports = {
     SchoolRoutes

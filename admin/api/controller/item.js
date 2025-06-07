@@ -1,9 +1,10 @@
 const { StatusCodes } = require("http-status-codes")
 const { createResource } = require("../services/resource.js")
+const { addResourceToItem } = require("../services/item.js")
 
-const addResourceToItem = async function (req, res, next) {
+const addResourceToItemController = async function (req, res, next) {
     try {
-        const resourceData = req.body.resourceData
+        const resourceData = req.body.resource
         const resource = await createResource(resourceData)
 
         const item = await addResourceToItem(req.body.item, resource._id)
@@ -11,4 +12,8 @@ const addResourceToItem = async function (req, res, next) {
     } catch (e) {
         console.log(e)
     }
+}
+
+module.exports = {
+    addResourceToItemController
 }

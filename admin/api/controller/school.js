@@ -4,12 +4,7 @@ const StatusCodes = require("http-status-codes");
 const createSchool = async function (req, res, next) {
     try {
         const schoolData = req.body;
-        const { isValid, errors } = SchoolService.validateSchoolData(schoolData);
-        
-        if (!isValid) {
-            return res.status(StatusCodes.BAD_REQUEST).json({ errors });
-        }
-
+        console.log(schoolData)
         const createdSchool = await SchoolService.createSchool(schoolData);
         res.status(StatusCodes.OK).json({ data: createdSchool });
     } catch (e) {
@@ -107,6 +102,20 @@ const getSchoolsByClassAndSubject = async function (req, res, next) {
     }
 };
 
+const getCompletedItemsOfClassAndSubject = async function (req, res, next) {
+    try {
+        const email = req.body.email
+        const classNum = req.body.classNum
+        const subject = req.body.subject
+
+        const res = await SchoolService.getCompleteItemsForSchool(email, classNum, subject)
+
+        res.status(StatusCodes.OK).json({result: res})
+    } catch (e) {
+        console.log(e)
+    }
+}
+
 module.exports = {
     createSchool,
     getAllSchools,
@@ -117,5 +126,6 @@ module.exports = {
     addCompletedItems,
     removeCompletedItems,
     getSchoolsByStatus,
-    getSchoolsByClassAndSubject
+    getSchoolsByClassAndSubject,
+    getCompletedItemsOfClassAndSubject
 };
