@@ -179,7 +179,7 @@ const validateApplicantData = (applicantData) => {
 };
 
 // Export all functions as Admin object
-const Applicant = {
+const ApplicantService = {
     createApplicant,
     getAllApplicants,
     getApplicantById,
@@ -191,4 +191,4 @@ const Applicant = {
     validateApplicantData
 };
 
-module.exports = Applicant; 
+module.exports = ApplicantService; 
