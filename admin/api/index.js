@@ -2,6 +2,7 @@ const express = require("express")
 const { connectToDatabase } = require("./db.js")
 const { ApplicantRoutes } = require("./routes/applicant.js")
 const { SchoolRoutes } = require("./routes/school.js")
+const { ItemRoutes } = require("./routes/item.js")
 
 const app = express()
 
@@ -11,6 +12,7 @@ connectToDatabase()
 app.use(express.json())
 app.use('/applicant', ApplicantRoutes)
 app.use('/school', SchoolRoutes)
+app.use('item', ItemRoutes)
 
 app.get("/", (req, res) => {
     res.send("Working backend")
