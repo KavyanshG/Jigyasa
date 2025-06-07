@@ -7,6 +7,7 @@ const app = express()
 const PORT = 4000
 connectToDatabase()
 
+app.use(express.json())
 app.use('/applicant', ApplicantRoutes)
 
 app.get("/", (req, res) => {

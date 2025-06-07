@@ -34,7 +34,9 @@ const applicantSchema = new mongoose.Schema({
             validator: function (email) {
                 return /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(email)
             },
-        }
+        },
+        unique: true,
+        index: true
     },
 
     number: {
