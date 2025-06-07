@@ -9,7 +9,8 @@ const {
     addCompletedItems,
     removeCompletedItems,
     getSchoolsByStatus,
-    getSchoolsByClassAndSubject
+    getSchoolsByClassAndSubject,
+    getCompletedItemsOfClassAndSubject
 } = require("../controller/school.js");
 const { getCompleteItemsForSchool } = require("../services/school.js");
 
@@ -22,7 +23,7 @@ SchoolRoutes.get('/all', getAllSchools);
 SchoolRoutes.get('/by-email', getSchoolByEmail);
 
 // GET school by ID (id sent in URL param)
-SchoolRoutes.get('/:id', getSchoolById);
+// SchoolRoutes.get('/:id', getSchoolById);
 
 // POST create new school
 SchoolRoutes.post('/create', createSchool);
@@ -45,7 +46,7 @@ SchoolRoutes.get('/status/:status', getSchoolsByStatus);
 // POST get schools by class and subject
 SchoolRoutes.post('/filter/class-subject', getSchoolsByClassAndSubject);
 
-SchoolRoutes.get('/completed-items', )
+SchoolRoutes.get('/completedItems', getCompletedItemsOfClassAndSubject)
 
 module.exports = {
     SchoolRoutes

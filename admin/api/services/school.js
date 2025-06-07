@@ -114,7 +114,7 @@ const addCompletedItem = async (email, completedItemData) => {
         }
 
         const school = await School.findOneAndUpdate(
-            { email },
+            { email: email },
             { 
                 $push: { 
                     completedItems: {
@@ -215,10 +215,10 @@ const getCompleteItemsForSchool = async (email, classNum, subject) => {
 
         // Get school with completed items
         const school = await School.findOne({ email })
-            .populate({
-                path: 'completedItems.item',
-                match: { class: classNum, subject: subject }
-            });
+            // .populate({
+            //     path: 'completedItems.item',
+            //     match: { class: classNum, subject: subject }
+            // });
 
         if (!school) {
             throw new Error('School not found');
@@ -233,9 +233,9 @@ const getCompleteItemsForSchool = async (email, classNum, subject) => {
         }
 
         // Get completed items for this class and subject
-        const completedItems = school.completedItems
-            .filter(item => item.class === classNum && item.subject === subject)
-            .map(item => item.item);
+        // const completedItems = school.completedItems
+        //     .filter(item => item.class === classNum && item.subject === subject)
+        //     .map(item => item.item);
 
         // Calculate progress
         const result = {
@@ -249,12 +249,12 @@ const getCompleteItemsForSchool = async (email, classNum, subject) => {
                 subject: subject
             },
             syllabusItems: syllabus.items,
-            completedItems: completedItems,
-            progress: {
-                totalItems: syllabus.items.length,
-                completedItems: completedItems.length,
-                completionPercentage: (completedItems.length / syllabus.items.length) * 100
-            }
+            completedItems: school.completedItems
+            // progress: {
+            //     totalItems: syllabus.items.length,
+            //     completedItems: completedItems.length,
+            //     completionPercentage: (completedItems.length / syllabus.items.length) * 100
+            // }
         };
 
         return result;

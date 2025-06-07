@@ -31,15 +31,15 @@ const getSchoolByEmail = async function (req, res, next) {
     }
 };
 
-const getSchoolById = async function (req, res, next) {
-    try {
-        const id = req.params.id;
-        const school = await SchoolService.getSchoolById(id);
-        res.status(StatusCodes.OK).json({ school });
-    } catch (e) {
-        res.status(StatusCodes.NOT_FOUND).json({ error: e.message });
-    }
-};
+// const getSchoolById = async function (req, res, next) {
+//     try {
+//         const id = req.params.id;
+//         const school = await SchoolService.getSchoolById(id);
+//         res.status(StatusCodes.OK).json({ school });
+//     } catch (e) {
+//         res.status(StatusCodes.NOT_FOUND).json({ error: e.message });
+//     }
+// };
 
 const updateSchool = async function (req, res, next) {
     try {
@@ -65,7 +65,7 @@ const deleteSchool = async function (req, res, next) {
 const addCompletedItems = async function (req, res, next) {
     try {
         const { email, completedItemData } = req.body;
-        const updatedSchool = await SchoolService.addCompletedItems(email, completedItemData);
+        const updatedSchool = await SchoolService.addCompletedItem(email, completedItemData);
         res.status(StatusCodes.OK).json({ data: updatedSchool });
     } catch (e) {
         res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: e.message });
@@ -108,9 +108,9 @@ const getCompletedItemsOfClassAndSubject = async function (req, res, next) {
         const classNum = req.body.classNum
         const subject = req.body.subject
 
-        const res = await SchoolService.getCompleteItemsForSchool(email, classNum, subject)
+        const resultDoc = await SchoolService.getCompleteItemsForSchool(email, classNum, subject)
 
-        res.status(StatusCodes.OK).json({result: res})
+        res.status(StatusCodes.OK).json({result: resultDoc})
     } catch (e) {
         console.log(e)
     }
@@ -120,7 +120,6 @@ module.exports = {
     createSchool,
     getAllSchools,
     getSchoolByEmail,
-    getSchoolById,
     updateSchool,
     deleteSchool,
     addCompletedItems,
