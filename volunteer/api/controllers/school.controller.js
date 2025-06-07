@@ -1,5 +1,5 @@
 const School = require('../models/school'); // adjust path as needed
-const VolunteerApplication = require('../models/VolunteerApplication');
+const VolunteerApplication = require('../models/Volunteer'); 
 
 const getAllSchools = async (req, res) => {
     const { volunteerID } = req.body;
