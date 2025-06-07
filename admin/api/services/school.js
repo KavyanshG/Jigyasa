@@ -1,10 +1,10 @@
 const School = require('../models/school');
 const Syllabus = require('../models/syllabus');
 
-// Get school by emailId function
-const getSchoolByEmailId = async (emailId) => {
+// Get school by email function
+const getSchoolByEmail = async (email) => {
     try {
-        const school = await School.findOne({ 'contact.email': emailId });
+        const school = await School.findOne({ email });
         if (!school) {
             throw new Error('School not found');
         }
@@ -17,11 +17,24 @@ const getSchoolByEmailId = async (emailId) => {
 // Create school function
 const createSchool = async (schoolData) => {
     try {
-        // Check if school with email already exists
+        // Validate email format
+        const emailRegex = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+        if (!emailRegex.test(schoolData.email)) {
+            throw new Error('Invalid email format');
+        }
+
+        // Validate phone number
+        if (!/^\d{10}$/.test(schoolData.phone)) {
+            throw new Error('Phone number must be 10 digits');
+        }
+
         const school = new School(schoolData);
         const savedSchool = await school.save();
         return savedSchool;
     } catch (error) {
+        if (error.code === 11000) {
+            throw new Error('A school with this email already exists');
+        }
         if (error.name === 'ValidationError') {
             throw new Error(`Validation Error: ${error.message}`);
         }
@@ -32,32 +45,36 @@ const createSchool = async (schoolData) => {
 // Get all schools function
 const getAllSchools = async (filters = {}) => {
     try {
-        const schools = await School.find(filters);
+        const schools = await School.find(filters)
+            .populate('completedItems.item')
+            .sort({ createdAt: -1 });
         return schools;
     } catch (error) {
         throw new Error(`Error fetching schools: ${error.message}`);
     }
 };
 
- // Update school function
+// Update school function
 const updateSchool = async (email, updateData) => {
     try {
-        // Prevent email update if it's being changed
-        if (updateData.contact && updateData.contact.email && updateData.contact.email !== email) {
-            const existingSchool = await School.findOne({ 'contact.email': updateData.contact.email });
-            if (existingSchool) {
-                throw new Error('School with this email already exists');
-            }
+        // Prevent updating email if it's being changed
+        if (updateData.email && updateData.email !== email) {
+            throw new Error('Cannot change school email');
+        }
+
+        // Validate phone number if it's being updated
+        if (updateData.phone && !/^\d{10}$/.test(updateData.phone)) {
+            throw new Error('Phone number must be 10 digits');
         }
 
         const school = await School.findOneAndUpdate(
-            { 'contact.email': email },
+            { email },
             updateData,
             { 
                 new: true,
                 runValidators: true
             }
-        );
+        ).populate('completedItems.item');
         
         if (!school) {
             throw new Error('School not found');
@@ -75,7 +92,7 @@ const updateSchool = async (email, updateData) => {
 // Delete school function
 const deleteSchool = async (email) => {
     try {
-        const school = await School.findOneAndDelete({ 'contact.email': email });
+        const school = await School.findOneAndDelete({ email });
         if (!school) {
             throw new Error('School not found');
         }
@@ -85,17 +102,32 @@ const deleteSchool = async (email) => {
     }
 };
 
-// Add completed items function
-const addCompletedItems = async (email, completedItemData) => {
+// Add completed item function
+const addCompletedItem = async (email, completedItemData) => {
     try {
+        // Validate class and subject
+        if (![6, 7, 8].includes(completedItemData.class)) {
+            throw new Error('Class must be either 6, 7, or 8');
+        }
+        if (!['physics', 'chemistry', 'biology'].includes(completedItemData.subject)) {
+            throw new Error('Subject must be physics, chemistry, or biology');
+        }
+
         const school = await School.findOneAndUpdate(
-            { 'contact.email': email },
-            { $push: { completedItems: completedItemData } },
+            { email },
+            { 
+                $push: { 
+                    completedItems: {
+                        ...completedItemData,
+                        completedAt: new Date()
+                    }
+                }
+            },
             { 
                 new: true,
                 runValidators: true
             }
-        );
+        ).populate('completedItems.item');
         
         if (!school) {
             throw new Error('School not found');
@@ -106,21 +138,21 @@ const addCompletedItems = async (email, completedItemData) => {
         if (error.name === 'ValidationError') {
             throw new Error(`Validation Error: ${error.message}`);
         }
-        throw new Error(`Error adding completed items: ${error.message}`);
+        throw new Error(`Error adding completed item: ${error.message}`);
     }
 };
 
-// Remove completed items function
-const removeCompletedItems = async (email, completedItemId) => {
+// Remove completed item function
+const removeCompletedItem = async (email, completedItemId) => {
     try {
         const school = await School.findOneAndUpdate(
-            { 'contact.email': email },
+            { email },
             { $pull: { completedItems: { _id: completedItemId } } },
             { 
                 new: true,
                 runValidators: true
             }
-        );
+        ).populate('completedItems.item');
         
         if (!school) {
             throw new Error('School not found');
@@ -128,14 +160,16 @@ const removeCompletedItems = async (email, completedItemId) => {
         
         return school;
     } catch (error) {
-        throw new Error(`Error removing completed items: ${error.message}`);
+        throw new Error(`Error removing completed item: ${error.message}`);
     }
 };
 
 // Get schools by status function
 const getSchoolsByStatus = async (status) => {
     try {
-        const schools = await School.find({ status });
+        const schools = await School.find({ status })
+            .populate('completedItems.item')
+            .sort({ createdAt: -1 });
         return schools;
     } catch (error) {
         throw new Error(`Error fetching schools by status: ${error.message}`);
@@ -145,6 +179,14 @@ const getSchoolsByStatus = async (status) => {
 // Get schools by class and subject function
 const getSchoolsByClassAndSubject = async (classNum, subject) => {
     try {
+        // Validate class and subject
+        if (![6, 7, 8].includes(classNum)) {
+            throw new Error('Class must be either 6, 7, or 8');
+        }
+        if (!['physics', 'chemistry', 'biology'].includes(subject)) {
+            throw new Error('Subject must be physics, chemistry, or biology');
+        }
+
         const schools = await School.find({
             'completedItems': {
                 $elemMatch: {
@@ -152,76 +194,30 @@ const getSchoolsByClassAndSubject = async (classNum, subject) => {
                     subject: subject
                 }
             }
-        });
+        }).populate('completedItems.item');
+        
         return schools;
     } catch (error) {
         throw new Error(`Error fetching schools by class and subject: ${error.message}`);
     }
 };
 
-// Validate school data function
-const validateSchoolData = (schoolData) => {
-    const errors = {};
-
-    if (!schoolData.name || schoolData.name.trim().length === 0) {
-        errors.name = 'School name is required';
-    }
-
-    if (!schoolData.address || schoolData.address.trim().length === 0) {
-        errors.address = 'Address is required';
-    }
-
-    if (!schoolData.contact) {
-        errors.contact = 'Contact information is required';
-    } else {
-        if (!schoolData.contact.email) {
-            errors['contact.email'] = 'Email is required';
-        } else if (!/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(schoolData.contact.email)) {
-            errors['contact.email'] = 'Please enter a valid email';
-        }
-
-        if (!schoolData.contact.phone) {
-            errors['contact.phone'] = 'Phone number is required';
-        } else if (!/^\d{10}$/.test(schoolData.contact.phone)) {
-            errors['contact.phone'] = 'Phone number must be 10 digits';
-        }
-    }
-
-    if (schoolData.completedItems) {
-        if (!Array.isArray(schoolData.completedItems)) {
-            errors.completedItems = 'Completed items must be an array';
-        } else {
-            schoolData.completedItems.forEach((item, index) => {
-                if (![6, 7, 8].includes(item.class)) {
-                    errors[`completedItems.${index}.class`] = 'Class must be 6, 7, or 8';
-                }
-                if (!['physics', 'chemistry', 'biology'].includes(item.subject)) {
-                    errors[`completedItems.${index}.subject`] = 'Subject must be physics, chemistry, or biology';
-                }
-                if (!Array.isArray(item.items)) {
-                    errors[`completedItems.${index}.items`] = 'Items must be an array';
-                }
-            });
-        }
-    }
-
-    return {
-        isValid: Object.keys(errors).length === 0,
-        errors
-    };
-};
-
 // Get complete items (syllabus + completed) for a school, class and subject
 const getCompleteItemsForSchool = async (email, classNum, subject) => {
     try {
+        // Validate class and subject
+        if (![6, 7, 8].includes(classNum)) {
+            throw new Error('Class must be either 6, 7, or 8');
+        }
+        if (!['physics', 'chemistry', 'biology'].includes(subject)) {
+            throw new Error('Subject must be physics, chemistry, or biology');
+        }
+
         // Get school with completed items
-        const school = await School.findOne({ 'contact.email': email })
+        const school = await School.findOne({ email })
             .populate({
-                path: 'completedItems.items',
-                match: { class: classNum, subject: subject },
-                populate: {
-                    path: 'name resource'
-                }
+                path: 'completedItems.item',
+                match: { class: classNum, subject: subject }
             });
 
         if (!school) {
@@ -230,12 +226,7 @@ const getCompleteItemsForSchool = async (email, classNum, subject) => {
 
         // Get syllabus items
         const syllabus = await Syllabus.findOne({ class: classNum, subject })
-            .populate({
-                path: 'items',
-                populate: {
-                    path: 'name resource'
-                }
-            });
+            .populate('items');
 
         if (!syllabus) {
             throw new Error('Syllabus not found for this class and subject');
@@ -244,13 +235,13 @@ const getCompleteItemsForSchool = async (email, classNum, subject) => {
         // Get completed items for this class and subject
         const completedItems = school.completedItems
             .filter(item => item.class === classNum && item.subject === subject)
-            .flatMap(item => item.items);
+            .map(item => item.item);
 
-        // Combine syllabus and completed items
+        // Calculate progress
         const result = {
             schoolInfo: {
                 name: school.name,
-                email: school.contact.email,
+                email: school.email,
                 address: school.address
             },
             classInfo: {
@@ -272,19 +263,64 @@ const getCompleteItemsForSchool = async (email, classNum, subject) => {
     }
 };
 
+// Validate school data function
+const validateSchoolData = (schoolData) => {
+    const errors = {};
+
+    if (!schoolData.name || schoolData.name.trim().length === 0) {
+        errors.name = 'School name is required';
+    }
+
+    if (!schoolData.address || schoolData.address.trim().length === 0) {
+        errors.address = 'Address is required';
+    }
+
+    if (!schoolData.email) {
+        errors.email = 'Email is required';
+    } else if (!/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(schoolData.email)) {
+        errors.email = 'Please enter a valid email';
+    }
+
+    if (!schoolData.phone) {
+        errors.phone = 'Phone number is required';
+    } else if (!/^\d{10}$/.test(schoolData.phone)) {
+        errors.phone = 'Phone number must be 10 digits';
+    }
+
+    if (schoolData.completedItems) {
+        if (!Array.isArray(schoolData.completedItems)) {
+            errors.completedItems = 'Completed items must be an array';
+        } else {
+            schoolData.completedItems.forEach((item, index) => {
+                if (![6, 7, 8].includes(item.class)) {
+                    errors[`completedItems.${index}.class`] = 'Class must be 6, 7, or 8';
+                }
+                if (!['physics', 'chemistry', 'biology'].includes(item.subject)) {
+                    errors[`completedItems.${index}.subject`] = 'Subject must be physics, chemistry, or biology';
+                }
+            });
+        }
+    }
+
+    return {
+        isValid: Object.keys(errors).length === 0,
+        errors
+    };
+};
+
 // Export all functions as SchoolService object
 const SchoolService = {
-    getSchoolByEmailId,
+    getSchoolByEmail,
     createSchool,
     getAllSchools,
     updateSchool,
     deleteSchool,
-    addCompletedItems,
-    removeCompletedItems,
+    addCompletedItem,
+    removeCompletedItem,
     getSchoolsByStatus,
     getSchoolsByClassAndSubject,
-    validateSchoolData,
-    getCompleteItemsForSchool
+    getCompleteItemsForSchool,
+    validateSchoolData
 };
 
 module.exports = SchoolService;
