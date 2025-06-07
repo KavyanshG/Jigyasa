@@ -2,7 +2,7 @@ const { default: mongoose } = require("mongoose");
 
 const itemSchema = new mongoose.Schema({
     name: {
-        type: mongoose.Schema.Types.ObjectId,
+        type: String,
         required: [true, "Name reference is required"]
     },
 

@@ -1,4 +1,5 @@
 const School = require('../models/school');
+const Syllabus = require('../models/syllabus');
 
 // Get school by email function
 const getSchoolByEmail = async (email) => {
@@ -231,6 +232,67 @@ const validateSchoolData = (schoolData) => {
     };
 };
 
+// Get complete items (syllabus + completed) for a school, class and subject
+const getCompleteItemsForSchool = async (email, classNum, subject) => {
+    try {
+        // Get school with completed items
+        const school = await School.findOne({ 'contact.email': email })
+            .populate({
+                path: 'completedItems.items',
+                match: { class: classNum, subject: subject },
+                populate: {
+                    path: 'name resource'
+                }
+            });
+
+        if (!school) {
+            throw new Error('School not found');
+        }
+
+        // Get syllabus items
+        const syllabus = await Syllabus.findOne({ class: classNum, subject })
+            .populate({
+                path: 'items',
+                populate: {
+                    path: 'name resource'
+                }
+            });
+
+        if (!syllabus) {
+            throw new Error('Syllabus not found for this class and subject');
+        }
+
+        // Get completed items for this class and subject
+        const completedItems = school.completedItems
+            .filter(item => item.class === classNum && item.subject === subject)
+            .flatMap(item => item.items);
+
+        // Combine syllabus and completed items
+        const result = {
+            schoolInfo: {
+                name: school.name,
+                email: school.contact.email,
+                address: school.address
+            },
+            classInfo: {
+                class: classNum,
+                subject: subject
+            },
+            syllabusItems: syllabus.items,
+            completedItems: completedItems,
+            progress: {
+                totalItems: syllabus.items.length,
+                completedItems: completedItems.length,
+                completionPercentage: (completedItems.length / syllabus.items.length) * 100
+            }
+        };
+
+        return result;
+    } catch (error) {
+        throw new Error(`Error fetching complete items: ${error.message}`);
+    }
+};
+
 // Export all functions as SchoolService object
 const SchoolService = {
     getSchoolByEmail,
@@ -243,7 +305,8 @@ const SchoolService = {
     removeCompletedItems,
     getSchoolsByStatus,
     getSchoolsByClassAndSubject,
-    validateSchoolData
+    validateSchoolData,
+    getCompleteItemsForSchool
 };
 
 module.exports = SchoolService;
