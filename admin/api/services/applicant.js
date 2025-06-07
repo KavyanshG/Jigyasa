@@ -24,18 +24,15 @@ const getAllApplicants = async (filters = {}) => {
     }
 };
 
-// Get applicant by ID function
-const getApplicantById = async (id) => {
+// Get applicant by email function
+const getApplicantByEmail = async (email) => {
     try {
-        const applicant = await Applicant.findById(id);
+        const applicant = await Applicant.findOne({ mail: email });
         if (!applicant) {
             throw new Error('Applicant not found');
         }
         return applicant;
     } catch (error) {
-        if (error.name === 'CastError') {
-            throw new Error('Invalid applicant ID format');
-        }
         throw new Error(`Error fetching applicant: ${error.message}`);
     }
 };
@@ -182,7 +179,7 @@ const validateApplicantData = (applicantData) => {
 const ApplicantService = {
     createApplicant,
     getAllApplicants,
-    getApplicantById,
+    getApplicantByEmail,
     updateApplicant,
     deleteApplicant,
     searchApplicants,
