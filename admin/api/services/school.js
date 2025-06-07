@@ -1,10 +1,10 @@
 const School = require('../models/school');
 const Syllabus = require('../models/syllabus');
 
-// Get school by email function
-const getSchoolByEmail = async (email) => {
+// Get school by emailId function
+const getSchoolByEmailId = async (emailId) => {
     try {
-        const school = await School.findOne({ 'contact.email': email });
+        const school = await School.findOne({ 'contact.email': emailId });
         if (!school) {
             throw new Error('School not found');
         }
@@ -44,23 +44,7 @@ const getAllSchools = async (filters = {}) => {
     }
 };
 
-// Get school by ID function
-const getSchoolById = async (id) => {
-    try {
-        const school = await School.findById(id);
-        if (!school) {
-            throw new Error('School not found');
-        }
-        return school;
-    } catch (error) {
-        if (error.name === 'CastError') {
-            throw new Error('Invalid school ID format');
-        }
-        throw new Error(`Error fetching school: ${error.message}`);
-    }
-};
-
-// Update school function
+ // Update school function
 const updateSchool = async (email, updateData) => {
     try {
         // Prevent email update if it's being changed
@@ -295,10 +279,9 @@ const getCompleteItemsForSchool = async (email, classNum, subject) => {
 
 // Export all functions as SchoolService object
 const SchoolService = {
-    getSchoolByEmail,
+    getSchoolByEmailId,
     createSchool,
     getAllSchools,
-    getSchoolById,
     updateSchool,
     deleteSchool,
     addCompletedItems,
