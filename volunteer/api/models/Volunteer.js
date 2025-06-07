@@ -33,6 +33,10 @@ const volunteerSchema = new mongoose.Schema({
     createdAt: {
         type: Date,
         default: Date.now
+    },
+    schools: {
+        type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'school' }],
+        default: []
     }
 });
 
