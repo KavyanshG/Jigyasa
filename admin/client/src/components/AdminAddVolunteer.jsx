@@ -1,24 +1,23 @@
 import React, { useState, useEffect } from 'react';
+import bgImage from '../images/image2.jpeg'; 
 
 const AdminAddVolunteer = () => {
   const [volunteers, setVolunteers] = useState([]);
   const [selectedVolunteer, setSelectedVolunteer] = useState('');
 
   useEffect(() => {
-    // Fetch volunteers from API or database (replace with your actual data fetching)
     const fetchVolunteers = async () => {
       try {
-        // Example:
-        const response = await fetch('/api/volunteers'); // Replace with your API endpoint
+        const response = await fetch('/api/volunteers');
         const data = await response.json();
         setVolunteers(data);
       } catch (error) {
         console.error('Error fetching volunteers:', error);
         setVolunteers([
-            { id: '1', name: 'John Doe' },
-            { id: '2', name: 'Jane Smith' },
-            { id: '3', name: 'Alice Johnson' },
-          ]);
+          { id: '1', name: 'John Doe' },
+          { id: '2', name: 'Jane Smith' },
+          { id: '3', name: 'Alice Johnson' },
+        ]);
       }
     };
 
@@ -32,14 +31,10 @@ const AdminAddVolunteer = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (selectedVolunteer) {
-      // Send the selected volunteer ID to the server to add to the project
       try {
-        // Example:
-        const response = await fetch('/api/addVolunteerToProject', { // Replace with your API endpoint
+        const response = await fetch('/api/addVolunteerToProject', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ volunteerId: selectedVolunteer }),
         });
 
@@ -58,12 +53,17 @@ const AdminAddVolunteer = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <div className="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4 w-full max-w-sm">
-        <h2 className="block text-gray-700 text-xl font-bold mb-6 text-center">Add Volunteer to Project</h2>
+    <div
+      className="flex items-center justify-center min-h-screen bg-cover bg-center relative p-4"
+      style={{ backgroundImage: `url(${bgImage})` }}
+    >
+      <div className="absolute inset-0 bg-white/50 backdrop-blur-sm z-0"></div>
+
+      <div className="relative z-10 bg-white shadow-lg rounded-xl px-8 pt-6 pb-8 w-full max-w-sm">
+        <h2 className="text-blue-800 text-xl font-bold mb-6 text-center">Add Volunteer to Project</h2>
         <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label htmlFor="volunteerSelect" className="block text-gray-700 text-sm font-bold mb-2">
+          <div className="mb-6">
+            <label htmlFor="volunteerSelect" className="block text-blue-700 text-sm font-semibold mb-1">
               Select Volunteer:
             </label>
             <div className="relative">
@@ -71,7 +71,7 @@ const AdminAddVolunteer = () => {
                 id="volunteerSelect"
                 value={selectedVolunteer}
                 onChange={handleVolunteerChange}
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                className="shadow appearance-none border border-blue-300 rounded w-full py-2 px-3 text-blue-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400"
               >
                 <option value="">-- Select a Volunteer --</option>
                 {volunteers.map((volunteer) => (
@@ -80,16 +80,16 @@ const AdminAddVolunteer = () => {
                   </option>
                 ))}
               </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-blue-500">
                 <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
                   <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
                 </svg>
               </div>
             </div>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="text-center">
             <button
-              className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:shadow-lg transition duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               type="submit"
             >
               Add Volunteer
