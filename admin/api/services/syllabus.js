@@ -86,12 +86,12 @@ const deleteSyllabus = async (classNum, subject) => {
     }
 };
 
-// Add items to syllabus function
-const addItemsToSyllabus = async (classNum, subject, itemIds) => {
+// Add item to syllabus function
+const addItemsToSyllabus = async (classNum, subject, itemId) => {
     try {
         const syllabus = await Syllabus.findOneAndUpdate(
             { class: classNum, subject },
-            { $addToSet: { items: { $each: itemIds } } },
+            { $addToSet: { items: itemId } },
             { 
                 new: true,
                 runValidators: true
@@ -107,7 +107,7 @@ const addItemsToSyllabus = async (classNum, subject, itemIds) => {
         if (error.name === 'ValidationError') {
             throw new Error(`Validation Error: ${error.message}`);
         }
-        throw new Error(`Error adding items to syllabus: ${error.message}`);
+        throw new Error(`Error adding item to syllabus: ${error.message}`);
     }
 };
 
