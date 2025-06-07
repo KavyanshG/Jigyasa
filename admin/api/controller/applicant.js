@@ -31,8 +31,16 @@ const getApplicantByEmail = async function(req, res, next) {
     res.status(StatusCodes.OK).json({applicant: applicant})
 }
 
+const acceptApplicantController = async function(req, res, next) {
+    console.log(req.body)
+    const id = req.body.applicantId
+    const volunteer = await ApplicantService.acceptApplicant(id)
+    res.status(StatusCodes.OK).json({volunteer: volunteer})
+}
+
 module.exports = {
     createApplicant,
     getAllApplicants,
-    getApplicantByEmail
+    getApplicantByEmail,
+    acceptApplicantController
 }
