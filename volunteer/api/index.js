@@ -7,6 +7,7 @@ const notificationRoutes = require('./routes/notifications.routes');
 const volunteerRoutes = require('./routes/volunteers.routes');
 const schoolRoutes = require('./routes/schools.routes');
 const quizRoutes = require('./routes/quiz.routes');
+const chapterRoutes = require('./routes/chapter.routes');
 
 const port = process.env.PORT;
 
@@ -19,6 +20,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/volunteers', volunteerRoutes);
 app.use('/api/schools', schoolRoutes);
 app.use('/api/quiz', quizRoutes);
+app.use('/api/chapters', chapterRoutes);
 
 app.listen(port, () => {
     console.log(`Server Started at ${port}`);
