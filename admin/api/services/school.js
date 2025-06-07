@@ -226,7 +226,12 @@ const getCompleteItemsForSchool = async (email, classNum, subject) => {
 
         // Get syllabus items
         const syllabus = await Syllabus.findOne({ class: classNum, subject })
-            .populate('items');
+            .populate({
+                path: 'items',
+                populate: {
+                    path: 'resource'
+                }
+            });
 
         if (!syllabus) {
             throw new Error('Syllabus not found for this class and subject');
