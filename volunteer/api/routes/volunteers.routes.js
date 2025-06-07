@@ -3,6 +3,6 @@ const router = express.Router();
 
 const volunteerController = require('../controllers/volunteers.controller');
 
-// router.post('/login', volunteerLogin.login);
+router.post('/add', volunteerController.createVolunteerApplication);
 
 module.exports = router;
