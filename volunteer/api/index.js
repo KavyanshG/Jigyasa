@@ -1,0 +1,20 @@
+require('dotenv').config();
+const cors = require('cors');
+const express = require('express');
+const connectDB = require('./config/db');
+const notificationRoutes = require('./routes/notifications.routes');
+const volunteerRoutes = require('./routes/volunteers.routes');
+
+const port = process.env.PORT;
+
+connectDB();
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/volunteers', volunteerRoutes);
+
+app.listen(port, () => {
+    console.log(`Server Started at ${port}`);
+});
