@@ -51,7 +51,7 @@ const AdminVolunteerList = () => {
             {/* Assigned Volunteers */}
             <div className="mb-8">
               <h2 className="text-2xl font-semibold text-blue-700 mb-4">
-                ✅ Assigned Volunteers
+                 Assigned Volunteers
               </h2>
               {assigned.length === 0 ? (
                 <p className="text-gray-600">No assigned volunteers.</p>
@@ -72,7 +72,7 @@ const AdminVolunteerList = () => {
             {/* Unassigned Volunteers */}
             <div>
               <h2 className="text-2xl font-semibold text-red-600 mb-4">
-                ❌ Unassigned Volunteers
+                 Unassigned Volunteers
               </h2>
               {unassigned.length === 0 ? (
                 <p className="text-gray-600">Raj</p>
