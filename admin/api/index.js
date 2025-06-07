@@ -4,11 +4,13 @@ const { ApplicantRoutes } = require("./routes/applicant.js")
 const { SchoolRoutes } = require("./routes/school.js")
 const { ItemRoutes } = require("./routes/item.js")
 const { SyllabusRoutes } = require("./routes/syllabus.js")
-
+const cors = require('cors')
 const app = express()
 
 const PORT = 4000
 connectToDatabase()
+
+app.use(cors())
 
 app.use(express.json())
 app.use('/applicant', ApplicantRoutes)
