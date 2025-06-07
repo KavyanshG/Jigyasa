@@ -1,6 +1,3 @@
-// routes/schoolRoutes.js
-const express = require('express');
-const router = express.Router();
 const School = require('../models/school'); // adjust path as needed
 const VolunteerApplication = require('../models/VolunteerApplication');
 
