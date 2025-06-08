@@ -6,6 +6,11 @@ import interactionPlugin from '@fullcalendar/interaction';
 const ScheduleCalendar = () => {
   const [events, setEvents] = useState([]);
 
+  const formatDate = (isoDateStr) => {
+    const [year, month, day] = isoDateStr.split('-');
+    return `${day}-${month}-${year}`; // DD-MM-YYYY
+  };
+
   const handleDateClick = async (info) => {
     const volunteerId = prompt('Enter Volunteer ID');
     const volunteerEmail = prompt('Enter Volunteer Email');
@@ -15,12 +20,21 @@ const ScheduleCalendar = () => {
     const grade = prompt('Enter Grade');
     const startTime = prompt('Enter Start Time (HH:MM, 24hr)');
 
-    if (volunteerId && volunteerEmail && subject && school && schoolEmail && grade && startTime) {
-      const date = info.dateStr; // YYYY-MM-DD
+    if (
+      volunteerId &&
+      volunteerEmail &&
+      subject &&
+      school &&
+      schoolEmail &&
+      grade &&
+      startTime
+    ) {
+      const isoDate = info.dateStr; // YYYY-MM-DD
+      const formattedDate = formatDate(isoDate); // DD-MM-YYYY
 
       const newEvent = {
         title: `${subject} (Grade ${grade})`,
-        start: `${date}T${startTime}`,
+        start: `${isoDate}T${startTime}`,
         extendedProps: {
           volunteerId,
           volunteerEmail,
@@ -33,25 +47,29 @@ const ScheduleCalendar = () => {
 
       setEvents((prev) => [...prev, newEvent]);
 
-      // ✅ POST to backend without endTime
+      // ✅ Prepare payload for backend
       const scheduleData = {
-        volunteerEmail,
-        schoolEmail,
-        date,
-        startTime,
+        volunteerMail: volunteerEmail,
+        schoolMail: schoolEmail,
+        scheduleInfo: {
+          date: formattedDate,
+          time: startTime,
+        },
       };
+      
+      console.log(scheduleData)
 
       try {
-        const response = await fetch('http://localhost:4000/', {
+        const response = await fetch('http://localhost:4000/schedule/', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(scheduleData),
         });
 
         if (!response.ok) throw new Error('Failed to save schedule');
-        console.log('Schedule saved successfully');
+        console.log('✅ Schedule saved successfully');
       } catch (err) {
-        console.error('Error saving schedule:', err.message);
+        console.error('❌ Error saving schedule:', err.message);
       }
     }
   };
