@@ -169,6 +169,20 @@ const DashboardSidebar = () => {
             </ListItem>
           </List>
         </Collapse>
+        <ListItem disablePadding>
+  <ListItemButton
+    sx={{ pl: 4 }}
+    component={Link}
+    to="/schools"
+    selected={location.pathname === '/schools'}
+  >
+    <ListItemIcon sx={{ minWidth: 0, mr: 3, color: theme.palette.success.main }}>
+      <SchoolIcon />
+    </ListItemIcon>
+    <ListItemText primary="School List" />
+  </ListItemButton>
+</ListItem>
+
 
         {/* Volunteer Section */}
         <ListItem disablePadding>

@@ -9,6 +9,8 @@ const AdminAddSchool = () => {
     contactPhone: '',
   });
 
+  const [message, setMessage] = useState({ type: '', text: '' });
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setSchoolData((prev) => ({
@@ -19,41 +21,56 @@ const AdminAddSchool = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!schoolData.name || !schoolData.address || !schoolData.email || !schoolData.contactPhone) {
-      alert('Please fill in all fields.');
+    const { name, address, email, contactPhone } = schoolData;
+
+    // Basic validation
+    if (!name || !address || !email || !contactPhone) {
+      setMessage({ type: 'error', text: 'Please fill in all fields.' });
       return;
     }
 
     try {
-      const response = await fetch('/api/schools', {
+      const response = await fetch('http://localhost:4000/school/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(schoolData),
+        body: JSON.stringify({ name, address, email, phone: contactPhone }), // Backend expects 'phone'
       });
 
       if (response.ok) {
-        alert('School added successfully!');
+        setMessage({ type: 'success', text: 'School added successfully!' });
         setSchoolData({ name: '', address: '', email: '', contactPhone: '' });
       } else {
-        alert('Failed to add school.');
+        const data = await response.json();
+        setMessage({ type: 'error', text: data?.error || 'Failed to add school.' });
       }
     } catch (error) {
       console.error('Error adding school:', error);
-      alert('An error occurred while adding the school.');
+      setMessage({ type: 'error', text: 'An error occurred while adding the school.' });
     }
   };
 
   return (
     <div
       className="flex items-center justify-center min-h-screen bg-cover bg-center bg-no-repeat relative p-4"
-      style={{
-        backgroundImage: `url(${schoolBg})`,
-      }}
+      style={{ backgroundImage: `url(${schoolBg})` }}
     >
       <div className="absolute inset-0 bg-white/50 backdrop-blur-sm z-0"></div>
 
       <div className="relative z-10 bg-white border border-blue-100 shadow-xl rounded-xl px-10 py-8 w-full max-w-lg">
         <h2 className="text-3xl font-bold text-center text-blue-800 mb-6">Add New School</h2>
+
+        {message.text && (
+          <div
+            className={`mb-4 p-3 rounded-md text-center font-medium ${
+              message.type === 'success'
+                ? 'bg-green-100 text-green-700'
+                : 'bg-red-100 text-red-700'
+            }`}
+          >
+            {message.text}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="block text-lg font-semibold text-blue-700 mb-1">School Name</label>
@@ -102,8 +119,9 @@ const AdminAddSchool = () => {
               value={schoolData.contactPhone}
               onChange={handleChange}
               required
+              pattern="\d{10}"
               className="w-full px-4 py-2 border border-blue-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none bg-white text-blue-900"
-              placeholder="+91 9876543210"
+              placeholder="10-digit number"
             />
           </div>
 

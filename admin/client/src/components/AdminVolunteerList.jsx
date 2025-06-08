@@ -8,7 +8,7 @@ const AdminVolunteerList = () => {
   useEffect(() => {
     const fetchVolunteers = async () => {
       try {
-        const response = await fetch('/api/volunteers');
+        const response = await fetch('/');
         const data = await response.json();
         setVolunteers(data);
       } catch (err) {

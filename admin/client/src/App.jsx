@@ -11,6 +11,7 @@ import AdminAddVolunteer from './components/AdminAddVolunteer';
 import AdminAddSchool from './components/AdminAddSchool';
 import AdminVolunteerList from './components/AdminVolunteerList';
 import ScheduleClass from './components/ScheduleClass';
+import AdminSchoolList from './components/AdminSchoolList';
 const theme = createTheme({
   palette: {
     primary: {
@@ -37,6 +38,7 @@ function App() {
               <Route path="/add-volunteer" element={<AdminAddVolunteer />} />
               <Route path="/volunteers" element={<AdminVolunteerList />} />
               <Route path="/schedule" element={<ScheduleClass />} />
+              <Route path="/schools" element={<AdminSchoolList />} />
               {/* Add more routes as needed */}
             </Routes>
           </Box>

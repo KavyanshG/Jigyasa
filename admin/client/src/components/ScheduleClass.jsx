@@ -8,54 +8,74 @@ const ScheduleCalendar = () => {
 
   const handleDateClick = async (info) => {
     const volunteerId = prompt('Enter Volunteer ID');
+    const volunteerEmail = prompt('Enter Volunteer Email');
     const subject = prompt('Enter Subject');
     const school = prompt('Enter School Name');
+    const schoolEmail = prompt('Enter School Email');
     const grade = prompt('Enter Grade');
     const startTime = prompt('Enter Start Time (HH:MM, 24hr)');
-    const endTime = prompt('Enter End Time (HH:MM, 24hr)');
 
-    if (volunteerId && subject && school && grade && startTime && endTime) {
+    if (volunteerId && volunteerEmail && subject && school && schoolEmail && grade && startTime) {
       const date = info.dateStr; // YYYY-MM-DD
+
       const newEvent = {
         title: `${subject} (Grade ${grade})`,
         start: `${date}T${startTime}`,
-        end: `${date}T${endTime}`,
         extendedProps: {
           volunteerId,
+          volunteerEmail,
           school,
+          schoolEmail,
           subject,
           grade,
         },
       };
+
       setEvents((prev) => [...prev, newEvent]);
 
-      // Optional: Save to backend
-      fetch('http://localhost:5000/api/schedule', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newEvent),
-      });
+      // ✅ POST to backend without endTime
+      const scheduleData = {
+        volunteerEmail,
+        schoolEmail,
+        date,
+        startTime,
+      };
+
+      try {
+        const response = await fetch('http://localhost:4000/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(scheduleData),
+        });
+
+        if (!response.ok) throw new Error('Failed to save schedule');
+        console.log('Schedule saved successfully');
+      } catch (err) {
+        console.error('Error saving schedule:', err.message);
+      }
     }
   };
 
   const renderEventContent = (eventInfo) => {
-    const { extendedProps, start, end, title } = eventInfo.event;
+    const { extendedProps, start, title } = eventInfo.event;
     const formatTime = (timeStr) =>
       new Date(timeStr).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  
+
     return (
       <div style={{ lineHeight: '1.4', fontSize: '0.85rem' }}>
         <strong style={{ display: 'block', marginBottom: 2 }}>{title}</strong>
         <span style={{ display: 'block', color: '#555' }}>
-          {formatTime(start)} - {formatTime(end)}
+          Time: {formatTime(start)}
         </span>
         <span style={{ display: 'block', color: '#777' }}>
-          Volunteer ID: {extendedProps.volunteerId}
+          Volunteer: {extendedProps.volunteerId} ({extendedProps.volunteerEmail})
+        </span>
+        <span style={{ display: 'block', color: '#777' }}>
+          School: {extendedProps.school} ({extendedProps.schoolEmail})
         </span>
       </div>
     );
   };
-  
 
   return (
     <FullCalendar
