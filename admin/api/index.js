@@ -4,6 +4,7 @@ const { ApplicantRoutes } = require("./routes/applicant.js")
 const { SchoolRoutes } = require("./routes/school.js")
 const { ItemRoutes } = require("./routes/item.js")
 const { SyllabusRoutes } = require("./routes/syllabus.js")
+const { ScheduleRoutes } = require("./routes/schedule.js")
 const cors = require('cors')
 const app = express()
 
@@ -17,6 +18,7 @@ app.use('/applicant', ApplicantRoutes)
 app.use('/school', SchoolRoutes)
 app.use('/item', ItemRoutes)
 app.use('/syllabus', SyllabusRoutes)
+app.use('/schedule', ScheduleRoutes)
 
 app.get("/", (req, res) => {
     res.send("Working backend")

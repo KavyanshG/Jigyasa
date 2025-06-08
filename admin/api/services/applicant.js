@@ -1,3 +1,5 @@
+const { default: mongoose } = require('mongoose');
+const VolunteerApplication = require('../../../volunteer/api/models/Volunteer.js');
 const Applicant = require('../models/applicant');
 
 // Create applicant function
@@ -175,6 +177,34 @@ const validateApplicantData = (applicantData) => {
     };
 };
 
+const acceptApplicant = async (applicantId) => {
+    console.log("id:" + applicantId)
+    const applicant = await Applicant.findOne({_id: applicantId})
+
+    console.log("A:")
+    console.log(applicant)
+
+    const volunteerDoc = {
+        volunteerID: 1,
+        name: applicant.name,
+        age: applicant.age,
+        HighestQualification: "dummy",
+        Location: applicant.location,
+        email: applicant.mail,
+        PhoneNumber: applicant.number
+    }
+
+    console.log("V:")
+    console.log(volunteerDoc)
+
+    const volunteer = new VolunteerApplication(volunteerDoc)
+    await volunteer.save()
+
+    await Applicant.deleteOne({_id: applicantId})
+
+    return volunteer
+}
+
 // Export all functions as Admin object
 const ApplicantService = {
     createApplicant,
@@ -185,7 +215,8 @@ const ApplicantService = {
     searchApplicants,
     getApplicantsByQualification,
     getApplicantsByLocation,
-    validateApplicantData
+    validateApplicantData,
+    acceptApplicant
 };
 
 module.exports = ApplicantService; 
