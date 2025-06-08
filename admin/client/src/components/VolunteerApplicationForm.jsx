@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import bgImage from '../images/image2.jpeg'; 
+import React, { useState, useEffect } from 'react';
+import bgImage from '../images/image2.jpeg';
+
 const VolunteerApplicationForm = () => {
   const [formData, setFormData] = useState({
     name: '',
@@ -10,6 +11,22 @@ const VolunteerApplicationForm = () => {
     email: '',
     phone: '',
   });
+
+  const [volunteers, setVolunteers] = useState([]);
+
+  useEffect(() => {
+    const fetchVolunteers = async () => {
+      try {
+        const res = await fetch('http://localhost:4000/applicant/all');
+        const data = await res.json();
+        setVolunteers(data.volunteers || []);
+      } catch (err) {
+        console.error('Error fetching volunteers:', err);
+      }
+    };
+
+    fetchVolunteers();
+  }, []);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -27,7 +44,7 @@ const VolunteerApplicationForm = () => {
     };
 
     try {
-      const response = await fetch('/api/volunteerApplications', {
+      const response = await fetch('http://localhost:4000/applicant/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(transformedData),
@@ -50,21 +67,19 @@ const VolunteerApplicationForm = () => {
 
   return (
     <div
-      className="flex items-center justify-center min-h-screen bg-cover bg-center relative p-4"
+      className="flex flex-col items-center justify-center min-h-screen bg-cover bg-center relative p-4"
       style={{ backgroundImage: `url(${bgImage})` }}
     >
       <div className="absolute inset-0 bg-white/50 backdrop-blur-sm z-0"></div>
 
-      <div className="relative z-10 bg-white shadow-md rounded-xl px-8 pt-6 pb-8 w-full max-w-md">
+      <div className="relative z-10 bg-white shadow-md rounded-xl px-8 pt-6 pb-8 w-full max-w-md mb-10">
         <h2 className="text-blue-800 text-2xl font-bold mb-6 text-center">Volunteer Application</h2>
         <form onSubmit={handleSubmit}>
-          {[
-            { label: 'Name', id: 'name', type: 'text' },
+          {[{ label: 'Name', id: 'name', type: 'text' },
             { label: 'Age', id: 'age', type: 'number' },
             { label: 'Location', id: 'location', type: 'text' },
             { label: 'Email', id: 'email', type: 'email' },
-            { label: 'Phone Number', id: 'phone', type: 'tel' },
-          ].map(({ label, id, type }) => (
+            { label: 'Phone Number', id: 'phone', type: 'tel' }].map(({ label, id, type }) => (
             <div className="mb-4" key={id}>
               <label htmlFor={id} className="block text-blue-700 text-sm font-semibold mb-1">
                 {label}:
@@ -81,7 +96,6 @@ const VolunteerApplicationForm = () => {
             </div>
           ))}
 
-          {/* Gender */}
           <div className="mb-4">
             <label htmlFor="gender" className="block text-blue-700 text-sm font-semibold mb-1">Gender:</label>
             <select
@@ -99,7 +113,6 @@ const VolunteerApplicationForm = () => {
             </select>
           </div>
 
-          {/* Qualification */}
           <div className="mb-6">
             <label htmlFor="qualification" className="block text-blue-700 text-sm font-semibold mb-1">
               Qualification (comma-separated):
@@ -116,7 +129,6 @@ const VolunteerApplicationForm = () => {
             />
           </div>
 
-          {/* Submit */}
           <div className="text-center">
             <button
               type="submit"
@@ -126,6 +138,20 @@ const VolunteerApplicationForm = () => {
             </button>
           </div>
         </form>
+      </div>
+
+      {/* Volunteer List */}
+      <div className="relative z-10 bg-white/80 backdrop-blur rounded-xl shadow-md px-6 py-4 w-full max-w-md">
+        <h3 className="text-blue-800 font-semibold text-lg mb-3 text-center">Existing Volunteers</h3>
+        <ul className="list-disc list-inside text-blue-900">
+          {volunteers.length === 0 ? (
+            <li className="italic text-sm text-gray-500">No volunteers found.</li>
+          ) : (
+            volunteers.map((v) => (
+              <li key={v._id}>{v.name}</li>
+            ))
+          )}
+        </ul>
       </div>
     </div>
   );
