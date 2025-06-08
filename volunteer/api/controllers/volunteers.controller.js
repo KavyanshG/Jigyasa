@@ -11,6 +11,16 @@ const createVolunteerApplication = async (req, res) => {
     }
 };
 
+const getAllVolunteerApplications = async (req, res) => {
+    try {
+        const applications = await VolunteerApplication.find();
+        res.status(200).json(applications);
+    } catch (error) {
+        res.status(500).json({ message: `Error fetching volunteer applications: ${error.message}` });
+    }
+};
+
 module.exports = {
-    createVolunteerApplication
+    createVolunteerApplication,
+    getAllVolunteerApplications
 };
