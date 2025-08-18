@@ -153,7 +153,7 @@ Make sure you have the following software installed on your system:
         ```
     * Start the backend server:
         ```sh
-        npm start
+        nodemon index.js
         ```
     * The server should now be running on `http://localhost:5000`.
 
