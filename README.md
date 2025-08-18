@@ -6,15 +6,14 @@
 
 <p>
   <a href="https://jigyasa-dhadpad.netlify.app/" target="_blank"><strong>Live Demo</strong></a> •
-  <a href="https://github.com/adarshdhakar/jigyasa" target="_blank"><strong>GitHub Repository</strong></a> •
+  <a href="https://github.com/cfgmumbai25/Team-8" target="_blank"><strong>GitHub Repository</strong></a> •
   <a href="https://drive.google.com/drive/folders/1vHkihWCgtLYx28RkCIONgxRNhwB21k_h?usp=drive_link " target="_blank"><strong>Project Resources</strong></a>
 </p>
 
 <p>
-  <img src="https://img.shields.io/github/stars/adarshdhakar/jigyasa?style=for-the-badge&logo=github" alt="GitHub stars"/>
-  <img src="https://img.shields.io/github/forks/adarshdhakar/jigyasa?style=for-the-badge&logo=github" alt="GitHub forks"/>
-  <img src="https://img.shields.io/github/license/adarshdhakar/jigyasa?style=for-the-badge" alt="License"/>
-  <img src="https://img.shields.io/github/last-commit/adarshdhakar/jigyasa?style=for-the-badge&logo=git" alt="Last commit"/>
+  <img src="https://img.shields.io/github/stars/cfgmumbai25/Team-8?style=for-the-badge&logo=github" alt="GitHub stars"/>
+  <img src="https://img.shields.io/github/forks/cfgmumbai25/Team-8?style=for-the-badge&logo=github" alt="GitHub forks"/>
+  <img src="https://img.shields.io/github/last-commit/cfgmumbai25/Team-8?style=for-the-badge&logo=git" alt="Last commit"/>
 </p>
 
 </div>
@@ -127,7 +126,7 @@ Make sure you have the following software installed on your system:
 
 1.  **Clone the Repository**
     ```sh
-    git clone https://github.com/adarshdhakar/jigyasa.git
+    git clone https://github.com/cfgmumbai25/Team-8.git
     cd jigyasa
     ```
 
