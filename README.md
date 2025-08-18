@@ -11,9 +11,9 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/github/stars/cfgmumbai25/Team-8?style=for-the-badge&logo=github" alt="GitHub stars"/>
-  <img src="https://img.shields.io/github/forks/cfgmumbai25/Team-8?style=for-the-badge&logo=github" alt="GitHub forks"/>
-  <img src="https://img.shields.io/github/last-commit/cfgmumbai25/Team-8?style=for-the-badge&logo=git" alt="Last commit"/>
+  <img src="https://img.shields.io/github/stars/adarshdhakar/jigyasa?style=for-the-badge&logo=github" alt="GitHub stars"/>
+  <img src="https://img.shields.io/github/forks/adarshdhakar/jigyasa?style=for-the-badge&logo=github" alt="GitHub forks"/>
+  <img src="https://img.shields.io/github/last-commit/adarshdhakar/jigyasa?style=for-the-badge&logo=git" alt="Last commit"/>
 </p>
 
 </div>
